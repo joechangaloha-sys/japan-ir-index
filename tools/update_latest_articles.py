@@ -38,7 +38,9 @@ def update_home(site, lang):
         raise ValueError(f"{lang}: empty feed or duplicate story links")
     archive = ArchiveLinks()
     archive.feed((insights / "index.html").read_text())
-    stories = {f"/{lang}/insights/{p.parent.name}/" for p in insights.glob("*/index.html")}
+    # a retired story keeps its address as a forwarding page (meta refresh); it is not a story
+    stories = {f"/{lang}/insights/{p.parent.name}/" for p in insights.glob("*/index.html")
+               if 'http-equiv="refresh"' not in p.read_text()}
     missing = (stories - set(paths)) | (stories - archive.links)
     if missing:
         raise ValueError(f"{lang}: stories missing from the archive or feed: {sorted(missing)}")
