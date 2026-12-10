@@ -10,6 +10,8 @@ import sys
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+from publish_editorial import publish_editorial
+
 
 class ArchiveLinks(HTMLParser):
     def __init__(self):
@@ -81,5 +83,7 @@ def update_home(site, lang):
 
 
 if __name__ == "__main__":
+    site = Path(sys.argv[1])
+    publish_editorial(site, Path(__file__).resolve().parents[1] / "editorial")
     for language in ("ja", "en"):
-        update_home(Path(sys.argv[1]), language)
+        update_home(site, language)
