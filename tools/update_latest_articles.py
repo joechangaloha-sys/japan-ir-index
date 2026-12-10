@@ -58,6 +58,24 @@ def update_home(site, lang):
                           lambda match: match[1] + "".join(rows) + match[2], home.read_text(), flags=re.S)
     if count != 1:
         raise ValueError(f"{lang}: expected one homepage article list, found {count}")
+    featured_title = escape(dated[0].findtext("title"))
+    featured_summary = escape(dated[0].findtext("description"))
+    featured_path = escape(paths[0], quote=True)
+    featured_pattern = (
+        r'(<section class="rd-section rd-featured-article">\s*<p class="overline">.*?</p>)'
+        r'\s*<h2><a href="[^"]*">.*?</a></h2>'
+        r'\s*<p class="rd-intro">.*?</p>\s*<p><a class="btn" href="[^"]*">(.*?)</a></p>'
+        r'\s*</section>'
+    )
+    html, count = re.subn(
+        featured_pattern,
+        lambda match: f'{match[1]}<h2><a href="{featured_path}">{featured_title}</a></h2>'
+                      f'<p class="rd-intro">{featured_summary}</p>'
+                      f'<p><a class="btn" href="{featured_path}">{match[2]}</a></p></section>',
+        html, flags=re.S,
+    )
+    if count != 1:
+        raise ValueError(f"{lang}: expected one featured article, found {count}")
     home.write_text(html)
     print(f"{lang}: {len(rows)} homepage stories, newest {paths[0]}")
 
