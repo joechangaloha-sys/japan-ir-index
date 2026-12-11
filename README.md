@@ -1,6 +1,12 @@
 # japan-ir-index
 Japan IR Index — Japanese and English corporate disclosure research frontend.
 
+## History rewritten on 12 Dec 2026: clone this repository again
+
+The old site packages were removed from every commit, so all commit hashes changed. A copy cloned before
+12 Dec 2026 cannot pull or push: delete it and clone again. Do not push from an old copy (it would bring the
+removed history back).
+
 ## Publishing the site package (since 11 Dec 2026)
 
 The site package `japan-ir-pages-source.zip` is no longer kept in this repository: it was growing the
