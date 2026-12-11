@@ -4,14 +4,12 @@
     "ja": {
       "title": "早期事業再生法が施行。投資家はいつ知るのか",
       "description": "子会社の債務再編はいつ適時開示されるのか。東証の10％基準を、対象債務120億円・免除額20億円の例とサンデンの過去事例で読み解きます。",
-      "section": "適時開示",
-      "coverAlt": "早期事業再生法の解説。オフィスビル、融資契約書、返済期限の変更を表すカレンダー。"
+      "section": "適時開示"
     },
     "en": {
       "title": "Japan’s Early Business Revitalization Act takes effect. When will investors find out?",
       "description": "When must a listed parent disclose a subsidiary’s debt restructuring? A worked example and Sanden’s earlier case explain the Tokyo Stock Exchange’s 10 percent test.",
-      "section": "Timely disclosure",
-      "coverAlt": "Early Business Revitalization Act explainer with an office building, loan documents and a calendar representing revised maturities."
+      "section": "Timely disclosure"
     }
   }
 }

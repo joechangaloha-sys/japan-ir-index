@@ -63,4 +63,3 @@ def publish_edition(site, source, language, edition, published):
     feed.write_text(feed_xml[:first_item] + entry + feed_xml[first_item:])
     page.parent.mkdir(parents=True, exist_ok=True)
     copyfile(source / f"{language}.html", page)
-    copyfile(source / f"{language}.jpg", site / "assets" / "share" / f"{language}-{slug}.jpg")
