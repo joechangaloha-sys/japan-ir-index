@@ -17,10 +17,12 @@ def publish_editorial(site, editorial):
         story = json.loads(manifest.read_text())
         published = date.fromisoformat(story["published"])
         for language, edition in story["editions"].items():
-            publish_edition(site, manifest.parent, language, edition, published)
+            publish_edition(site, manifest.parent, language, edition, published, story.get("topic", "events"))
 
 
-def publish_edition(site, source, language, edition, published):
+def publish_edition(site, source, language, edition, published, topic):
+    if topic not in {"events", "gaps", "capital", "agm"}:
+        raise ValueError(f"Invalid editorial topic: {topic}")
     slug = source.name
     path = f"/{language}/insights/{slug}/"
     url = DOMAIN + path
@@ -38,7 +40,7 @@ def publish_edition(site, source, language, edition, published):
     title = escape(edition["title"])
     summary = escape(edition["description"])
     read_label = "読む →" if language == "ja" else "Read →"
-    card = (f'<article class="cx-card" data-topic="events"><span class="tag">{published}</span>'
+    card = (f'<article class="cx-card" data-topic="{topic}"><span class="tag">{published}</span>'
             f'<h3>{title}</h3><p>{summary}</p><a href="{path}">{read_label}</a></article>')
 
     feed_xml = feed.read_text()
@@ -63,3 +65,6 @@ def publish_edition(site, source, language, edition, published):
     feed.write_text(feed_xml[:first_item] + entry + feed_xml[first_item:])
     page.parent.mkdir(parents=True, exist_ok=True)
     copyfile(source / f"{language}.html", page)
+    if edition.get("cover") is True:
+        filename = f"{language}-cover.png"
+        copyfile(source / filename, page.parent / filename)
