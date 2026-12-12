@@ -4,11 +4,14 @@ from datetime import date, datetime, time, timedelta, timezone
 from email.utils import format_datetime
 from html import escape
 import json
+import re
 from pathlib import Path
 from shutil import copyfile
 from xml.etree import ElementTree
 
 DOMAIN = "https://japanirindex.com"
+# The top bar's "edition · data as of" line, as the packaged site prints it on every page.
+EDITION_LINE = re.compile(r'<span>(?:<span class="rd-ed">[^<]*</span>(?: · )?)+</span>')
 JAPAN_TIME = timezone(timedelta(hours=9))
 
 
@@ -64,7 +67,16 @@ def publish_edition(site, source, language, edition, published, topic):
     archive.write_text(archive_html[:first_card] + card + archive_html[first_card:])
     feed.write_text(feed_xml[:first_item] + entry + feed_xml[first_item:])
     page.parent.mkdir(parents=True, exist_ok=True)
-    copyfile(source / f"{language}.html", page)
+    page.write_text(with_site_edition((source / f"{language}.html").read_text(), archive_html))
     if edition.get("cover") is True:
         filename = f"{language}-cover.png"
         copyfile(source / filename, page.parent / filename)
+
+
+def with_site_edition(html, packaged_page):
+    """A stored editorial page carries the edition line of the day it was written. Give it the packaged site's
+    line, so every page of a deploy shows the same data date. Left as stored if either page has no such line."""
+    current = EDITION_LINE.search(packaged_page)
+    if not current or not EDITION_LINE.search(html):
+        return html
+    return EDITION_LINE.sub(lambda _: current.group(0), html, count=1)
