@@ -1,4 +1,6 @@
-"""Render both homepage story lists from the published feeds before deployment."""
+"""Render both homepage story lists from the published feeds before deployment.
+
+The newest story is the featured article; the list shows the three after it."""
 
 from datetime import timezone, timedelta
 from email.utils import parsedate_to_datetime
@@ -48,7 +50,7 @@ def update_home(site, lang):
         raise ValueError(f"{lang}: stories missing from the archive or feed: {sorted(missing)}")
 
     rows = []
-    for item, path in zip(dated[:4], paths[:4]):
+    for item, path in zip(dated[1:4], paths[1:4]):
         if not path.startswith(f"/{lang}/") or not (site / path.strip("/") / "index.html").is_file():
             raise ValueError(f"{lang}: invalid story link {path}")
         date = parsedate_to_datetime(item.findtext("pubDate")).astimezone(timezone(timedelta(hours=9))).date()
