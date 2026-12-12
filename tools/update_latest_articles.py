@@ -69,13 +69,17 @@ def update_home(site, lang):
         r'(<section class="rd-section rd-featured-article">\s*<p class="overline">.*?</p>)'
         r'\s*<h2><a href="[^"]*">.*?</a></h2>'
         r'\s*<p class="rd-intro">.*?</p>\s*<p><a class="btn" href="[^"]*">(.*?)</a></p>'
+        r'(\s*<div class="sf" data-fig="([^"]*)">.*?</div>)?'
         r'\s*</section>'
     )
+    # the package may carry the featured story's figure panel; it stays only if it belongs to the story featured here
+    featured_slug = paths[0].strip("/").split("/")[-1]
     html, count = re.subn(
         featured_pattern,
         lambda match: f'{match[1]}<h2><a href="{featured_path}">{featured_title}</a></h2>'
                       f'<p class="rd-intro">{featured_summary}</p>'
-                      f'<p><a class="btn" href="{featured_path}">{match[2]}</a></p></section>',
+                      f'<p><a class="btn" href="{featured_path}">{match[2]}</a></p>'
+                      f'{match[3] if match[4] == featured_slug else ""}</section>',
         html, flags=re.S,
     )
     if count != 1:
