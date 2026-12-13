@@ -1,0 +1,72 @@
+
+/* Screen typography for the bilingual research pages. Keep print and SVG scales intact. */
+@media screen {
+  .edition-bar, .wordmark small, .rd-disc-h, .rd-articles .date,
+  .rd-cov-head .date, .rd-cov-head h2, .rd-dist-n, .rd-dist-x,
+  .rd-table td small, .cx td small, .rd-findings .code,
+  .rd-table thead th, .cx thead th, .rd-hcount, .rd-hlab, .rd-qlist .qcode, .rd-qlist .qgroup, .rd-qlist .qv,
+  .rd-median span, .sf-lab, .sf-row, .qg-scored .qg-w,
+  .rd-ex-co small, .rd-ex-link .muted, .rd-tags .tag {
+    font-size: .875rem;
+    letter-spacing: .015em;
+  }
+  .cx .overline, .eyebrow, .kicker, .pub-kicker, .rd-cov-head h2, h2.sec {
+    font-size: .875rem !important;
+    letter-spacing: .055em !important;
+  }
+  .muted, .cx .muted, .rd-foot, .rd-foot-free, .rd-disc p, .rd-cov-strip dt, .rd-cov-strip .rd-cov-areas dd,
+  .rd-coverage .muted, .rd-cov-note, .rd-dist figcaption, .rd-hist figcaption,
+  .rd-controls label, .rd-cited p, .rd-base-note, .citation, .rd-peers .muted,
+  .rd-ex-caveat, .rd-ex-none, .rd-ex-count, .rd-ex-filters button, .rd-ex-chips a,
+  .rd-ex-more, .rd-ex-jump, .rd-ex-back, .rd-f-val, .rd-note p, .cx-note p,
+  .rd-note .rd-intro, .rd-articles .muted, .rd-tools .muted, .site-nav .rd-subnav a {
+    font-size: .9375rem;
+    line-height: 1.6;
+  }
+  .rd-qlist .qrow, .rd-qlist .qwhy p, .rd-links, .rd-intro, .rd-hero .rd-home-search label, .rd-section-head a,
+  .rd-f-label, .site-nav a, .nav-toggle { font-size: 1rem; }
+  .rd-cov-head { flex-wrap: wrap; row-gap: 4px; }
+}
+@media screen and (max-width: 760px) {
+  .rd-mast-row { gap: 10px; padding-block: 14px; }
+  .wordmark { min-width: 0; }
+  .wordmark span { font-size: clamp(1.25rem, 6vw, 1.5rem); }
+  .nav-toggle { padding-inline: 10px; }
+  .edition-bar .rd-inner { padding-block: 8px 0; }
+  .edition-bar a, .rd-ex-filters button, .rd-ex-chips a, .rd-az a,
+  .rd-co-table td.co-name a, .rd-section-head a, .rd-about-links a {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  .rd-ex-chips a, .rd-az a { justify-content: center; min-width: 44px; }
+  .rd-section-head a, .rd-co-table td.co-name a { white-space: normal; overflow-wrap: anywhere; }
+  .rd-section-head { row-gap: 4px; }
+  .rd-hero .rd-featured-article { margin-top: 24px; }
+  .rd-hero .lead { line-height: 1.65; margin-top: 14px; }
+  .rd-main :is(input, select, textarea), .cx :is(input, select, textarea) {
+    font-size: max(16px, 1rem); min-width: 0; max-width: 100%;
+  }
+  :is(.rd-main, .cx) :is(select, input:not([type=checkbox],[type=radio],[type=hidden])) { min-height: 44px; }
+  .rd-controls > *, .rd-foot-grid > *, .rd-hero-main { min-width: 0; }
+  .rd-foot, .citation, .rd-article p, .rd-note { overflow-wrap: anywhere; }
+  table.stack td[data-label]::before { font-size: .875rem; }
+  .rd-co-table td.num:not(.score), .rd-co-table td.rd-what { font-size: .9375rem; }
+  /* Keep score beside the company. Put rank and review date on separate lines. */
+  .rd-co-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name score" "tick score" "cov cov" "date date";
+    gap: 4px 10px;
+  }
+  .rd-co-table td.co-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+  .rd-co-table td.score { align-self: start; padding-top: 8px !important; }
+  .rd-co-table .co-bar { display: block; margin: 0 0 4px auto; }
+  .rd-co-table td.score:not(:has(.tag))::after { content: " / 100"; font-size: .875rem; color: var(--muted); }
+  table.rd-co-table td.num:is(:nth-child(4), :nth-child(5))::before {
+    content: attr(data-label) "  " !important; margin-right: 6px;
+  }
+  .rd-co-table td.num:not(.score) { white-space: normal; }
+  .rd-median span { left: auto; right: 4px; }
+  .rd-hlab { bottom: -24px; }
+  .rd-co-table tr:has(td.score .tag) { grid-template-areas: "name name" "tick tick" "score score" "cov cov" "date date"; }
+  .rd-co-table td.score .tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .rd-hplot { gap: 2px; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}

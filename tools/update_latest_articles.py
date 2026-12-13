@@ -93,3 +93,5 @@ if __name__ == "__main__":
     publish_editorial(site, Path(__file__).resolve().parents[1] / "editorial")
     for language in ("ja", "en"):
         update_home(site, language)
+    from prepare_readability import prepare
+    prepare(site)
