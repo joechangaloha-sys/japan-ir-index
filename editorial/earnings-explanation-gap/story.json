@@ -1,1 +1,16 @@
-{"published": "2026-12-24", "topic": "gaps", "editions": {"ja": {"title": "日英同時開示でも、減益の理由は読めない　決算発表日の「情報差」を追う", "description": "売上高は1割増、営業利益は17％減。壱番屋は日英の決算短信を同じ時刻に公表した。それでも、減益の理由まで読めたのは日本語版だった。東証プライム1,546社の回答と、決算発表当日の公表記録を照らし合わせた。", "section": "英文開示"}}}
+{
+  "published": "2026-12-24",
+  "topic": "gaps",
+  "editions": {
+    "ja": {
+      "title": "日英同時開示でも、減益の理由は読めない　決算発表日の「情報差」を追う",
+      "description": "売上高は1割増、営業利益は17％減。壱番屋は日英の決算短信を同じ時刻に公表した。それでも、減益の理由まで読めたのは日本語版だった。東証プライム1,546社の回答と、決算発表当日の公表記録を照らし合わせた。",
+      "section": "英文開示"
+    },
+    "en": {
+      "title": "Sales rose 10%. Why did profit fall? What the English earnings release left out",
+      "description": "Ichibanya reported a 10% rise in sales and a 17% drop in operating profit. Its Japanese and English results came out at the same time, but only the Japanese version explained the decline. We compared responses from 1,546 Tokyo Stock Exchange Prime companies with what investors could read on earnings day.",
+      "section": "English disclosure"
+    }
+  }
+}

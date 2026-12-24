@@ -95,3 +95,6 @@ if __name__ == "__main__":
         update_home(site, language)
     from prepare_readability import prepare
     prepare(site)
+
+    from check_languages import check_languages
+    check_languages(site)
