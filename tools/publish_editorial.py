@@ -1,7 +1,7 @@
 """Add standalone editorial releases to the packaged site before rendering its homepage."""
 
 from datetime import date, datetime, time, timedelta, timezone
-from email.utils import format_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 from html import escape
 import json
 import re
@@ -22,6 +22,22 @@ def publish_editorial(site, editorial):
         for language, edition in story["editions"].items():
             publish_edition(site, manifest.parent, language, edition, published, story.get("topic", "events"))
 
+        # An older package may already contain just one language of this story.
+        if set(story["editions"]) == {"ja", "en"}:
+            for lang, other in (("ja", "en"), ("en", "ja")):
+                page = site / lang / "insights" / manifest.parent.name / "index.html"
+                html = page.read_text()
+                target = f"/{other}/insights/{manifest.parent.name}/"
+                name = "English" if other == "en" else "日本語"
+                updated = re.sub(
+                    rf'<a (?=[^>]*lang="{other}")(?=[^>]*class="edition-translation-link")[^>]*>[^<]*</a>',
+                    f'<a lang="{other}" href="{target}">{name}</a>', html, count=1)
+                if f'hreflang="{other}"' not in updated:
+                    alternate = f'<link rel="alternate" hreflang="{other}" href="{DOMAIN}{target}">'
+                    updated = updated.replace("</head>", alternate + "</head>", 1)
+                if updated != html:
+                    page.write_text(updated)
+
 
 def publish_edition(site, source, language, edition, published, topic):
     if topic not in {"events", "gaps", "capital", "agm"}:
@@ -39,7 +55,7 @@ def publish_edition(site, source, language, edition, published, topic):
         return
 
     archive_html = archive.read_text()
-    first_card = archive_html.index('<article class="cx-card"')
+
     title = escape(edition["title"])
     summary = escape(edition["description"])
     read_label = "読む →" if language == "ja" else "Read →"
@@ -47,7 +63,22 @@ def publish_edition(site, source, language, edition, published, topic):
             f'<h3>{title}</h3><p>{summary}</p><a href="{path}">{read_label}</a></article>')
 
     feed_xml = feed.read_text()
-    first_item = feed_xml.index("<item>")
+    # Insert backdated translations beside their peers, behind newer stories.
+    positions = {}
+    first_item = feed_xml.index("</channel>")
+    for match in re.finditer(r"<item>.*?</item>", feed_xml, re.S):
+        existing = ElementTree.fromstring(match.group())
+        day = parsedate_to_datetime(existing.findtext("pubDate")).astimezone(JAPAN_TIME).date()
+        positions[existing.findtext("link").removeprefix(DOMAIN)] = day
+        if day <= published:
+            first_item = min(first_item, match.start())
+    cards = list(re.finditer(r'<article class="cx-card".*?</article>', archive_html, re.S))
+    first_card = cards[-1].end()
+    for match in cards:
+        links = re.findall(r'href="([^"]+)"', match.group())
+        if any(positions[href] <= published for href in links if href in positions):
+            first_card = match.start()
+            break
     pub_date = format_datetime(datetime.combine(published, time.min, JAPAN_TIME))
     item = ElementTree.Element("item")
     for name, value in (("title", edition["title"]), ("link", url), ("guid", url),

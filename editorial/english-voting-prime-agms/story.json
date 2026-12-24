@@ -6,6 +6,11 @@
       "title": "英語で議案は読める。では、どう投票するか",
       "description": "Appierの英文招集通知が案内する二つの投票先。東証プライム1,546社の定時株主総会から、英文開示と議決権行使の違いを確かめました。",
       "section": "株主総会・議決権行使"
+    },
+    "en": {
+      "title": "You can read the proposals in English. How do you vote?",
+      "description": "Appier’s English meeting notice directs shareholders to two different voting sites. A review of 1,546 TSE Prime companies shows why investors need to check the language of the voting screen separately.",
+      "section": "Shareholder meetings and voting"
     }
   }
 }
