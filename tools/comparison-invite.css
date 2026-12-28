@@ -1,0 +1,19 @@
+body main .reader-invite{box-sizing:border-box;clear:both;position:relative;border:0;border-top:3px solid var(--accent);background:var(--wash);margin:36px auto 40px;padding:clamp(22px,3vw,38px);color:#0b2545;text-align:left;line-height:1.55}
+.reader-invite .invite-label{display:flex;align-items:center;gap:10px;font:650 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;text-transform:uppercase;letter-spacing:.105em;color:var(--accent)}
+body main .reader-invite h2#invitation-title{font:600 clamp(24px,2.2vw,32px)/1.25 Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.02em;margin:14px 0 10px;color:#0b2545;border:0;padding:0;background:none;text-wrap:balance}
+body main .reader-invite h2:before,body main .reader-invite h2:after{display:none}
+body main .reader-invite p{margin:0;padding:0;color:#30475a;font:400 16px/1.65 -apple-system,BlinkMacSystemFont,sans-serif;text-wrap:pretty;text-indent:0}
+body main .reader-invite:lang(ja) h2#invitation-title{font-size:clamp(21px,2vw,27px);line-height:1.55;letter-spacing:.01em;line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
+body main .reader-invite:lang(ja) p{line-height:1.85}
+.reader-invite .invite-action{display:flex;align-items:center;gap:16px}
+body main .reader-invite .invite-action a{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:14px 22px;min-height:48px;font-size:15px;letter-spacing:0;line-height:1.45;color:white;text-decoration:none;white-space:normal}
+.reader-invite .invite-action a:focus-visible{outline:3px solid #0b2545;outline-offset:4px}
+.reader-invite .invite-action small{font:400 13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#4b5965;text-align:center;margin:0}
+@media(max-width:560px){body main .reader-invite{margin-block:28px;padding:22px 19px}.reader-invite .invite-action{flex-direction:column;gap:8px}.reader-invite .invite-action a{width:100%}body main .reader-invite p{font-size:15px}body main .reader-invite .invite-action a{padding-inline:12px}}
+@media print{body main .reader-invite{display:none!important}}
+body main .reader-invite{--accent:#006d68;--wash:#eaf4f2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px)}
+.reader-invite .invite-action{flex-direction:column;gap:9px}
+.reader-invite .invite-action a{width:100%}
+body main .reader-invite p{max-width:65ch}
+@media(max-width:800px){body main .reader-invite{grid-template-columns:1fr;gap:21px}.reader-invite .invite-action{justify-self:start}}
+@media(max-width:560px){.reader-invite .invite-action{justify-self:stretch}}

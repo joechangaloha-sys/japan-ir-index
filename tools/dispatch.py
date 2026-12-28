@@ -16,6 +16,7 @@ def asset(name):
     return '/assets/'+name+'?v='+hashlib.sha256(p.read_bytes()).hexdigest()[:10]
 css=asset('dispatch.css')
 js=asset('pair.js')
+comparison_css=asset('comparison-invite.css')
 data=json.loads((assets/'compare-data.json').read_text())
 def button(slot):
     label=T('メールで購読','Subscribe') if slot=='nav' else T('新しい調査をメールで受け取る','Get new research by email')
@@ -92,6 +93,23 @@ for lang in ('en','ja'):
             s=home(s)
             head=T('日本企業の英文開示スコアと調査 | Japan IR Index','Japan IR Index | Japanese Company Disclosure Scores & Research')
             s=meta(s,'https://japanirindex.com/assets/share/'+lang+'-site.png',head,head)
+        elif page.parent==root/lang/'compare':
+            s=simplify_footer(s)
+            # Move the footer's invitation into the reading flow. Preserve the social links.
+            s,n=re.subn(r'<nav [^>]*class="jir-follow"[^>]*>.*?(<div class="jir-follow-links">.*?</div>)</nav>',r'\1',s,flags=re.S)
+            assert n==1,page
+            s=s.replace('</head>',f'<link rel="stylesheet" href="{comparison_css}"/></head>')
+            heading=T("英文開示の差は<wbr>どこに表れるか","What sets two companies apart?")
+            desc=T("決算資料や株主総会の招集通知を読み比べ、海外の株主に届く情報の違いを解説します。","See how Japanese companies explain earnings, strategy and shareholder votes in English. Get the next analysis by email.")
+            label=T("無料で購読する","Subscribe for free")
+            link=button("comparison").replace(T("新しい調査をメールで受け取る","Get new research by email"),label+'<svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 8h15M10 2l6 6-6 6"/></svg>')
+            invite=f"""<aside class="reader-invite" aria-labelledby="invitation-title">
+              <div><span class="invite-label"><svg aria-hidden="true" width="21" height="16" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1" y="1" width="20" height="15" rx="2"/><path d="m2 3 9 7 9-7"/></svg>{T('Japan IR Index　調査レポート','Japan IR Index Research')}</span>
+              <h2 id="invitation-title">{heading}</h2><p>{desc}</p></div>
+              <div class="invite-action">{link}<small>{T('Substackで配信','Delivered via Substack')}</small></div>
+            </aside>"""
+            assert s.count('</main>')==1
+            s=s.replace('</main>',invite+'</main>')
         elif page.parent.parent==root/lang/'insights':
             articles+=1
             slug=page.parent.name
