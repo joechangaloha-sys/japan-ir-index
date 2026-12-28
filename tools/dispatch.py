@@ -1,0 +1,112 @@
+"""Run once on the final rendered directory, after feed and readability updates."""
+from pathlib import Path
+from xml.etree import ElementTree
+from urllib.parse import urlsplit
+from email.utils import parsedate_to_datetime
+from datetime import timezone, timedelta
+from html import escape,unescape
+import sys,re,json,shutil,hashlib
+from cards import finding,card,meta,title_of
+source=Path(__file__).parent
+root=Path(sys.argv[1])
+assets=root/'assets'
+def asset(name):
+    p=source/name
+    shutil.copyfile(p,assets/name)
+    return '/assets/'+name+'?v='+hashlib.sha256(p.read_bytes()).hexdigest()[:10]
+css=asset('dispatch.css')
+js=asset('pair.js')
+data=json.loads((assets/'compare-data.json').read_text())
+def button(slot):
+    label=T('メールで購読','Subscribe') if slot=='nav' else T('新しい調査をメールで受け取る','Get new research by email')
+    url=f'https://japanirindex.substack.com/subscribe?utm_source=japanirindex&amp;utm_medium=website&amp;utm_campaign={lang}&amp;utm_content={slot}'
+    return f'<a class="journal-mail" href="{url}" data-placement="{slot}">{label}</a>'
+def compare():
+    options=''
+    for c in sorted(data['companies'],key=lambda c:c['t']):
+        name=escape(c[lang])
+        options+=f'<option value="{c["t"]}" data-score="{c["total"]}" data-date="{c["date"]}">{c["t"]}　{name}</option>'
+    selects=''.join(f'<label>{T("企業","Company")} {i}<select name="{key}">'+options.replace(f'value="{ticker}"',f'value="{ticker}" selected')+'</select><output></output></label>' for i,key,ticker in [(1,'a','6103'),(2,'b','6135')])
+    return f'''<section class="journal-pair"><div><h2>{T("2社の英文開示を比較","Compare English disclosure")}</h2><p>{T("英文開示スコア（100点満点）と確認日","Disclosure scores out of 100 and review dates")}</p></div>
+    <form action="/{lang}/compare/" method="get">{selects}<button type="submit">{T("詳細を比較","Full comparison")} →</button><span aria-live="polite"></span></form></section><script defer src="{js}"></script>'''
+def home(s):
+    stats=re.findall('<dd class="num">([0-9,]+)',s)[:3]
+    assert len(stats)==3 and int(stats[0].replace(',',''))==len(data['companies']) and int(stats[1])==len(data['codes'])
+    labels=T(['調査企業','確認項目／社','追跡した約束'],['Companies','Checks per company','Promises tracked'])
+    numbers=''.join(f'<a href="/{lang}/{dest}/"><strong>{num}</strong>{label}</a>' for dest,num,label in zip(['companies','scoring-rules','monitor'],stats,labels))
+    lead=re.search('<p class="lead">(.*?)</p>',s,re.S)
+    actions=re.search('<p class="rd-actions">.*?</p>',s,re.S)[0]
+    about=f'<details class="journal-info"><summary>{T("調査の概要","About this research")}</summary><p>{lead[1]}</p>{actions}</details>'
+    s=s.replace(lead[0],'').replace(actions,'')
+    s=re.sub('<p class="rd-growth">.*?</p>',lambda m:'<div class="journal-stats">'+numbers+'</div>'+about,s,flags=re.S)
+    # feed order is shared with update_latest_articles.py. Use only figures supplied by the editor.
+    feed=ElementTree.parse(root/lang/'insights/feed.xml').findall('./channel/item')
+    current=max(feed,key=lambda item:parsedate_to_datetime(item.findtext("pubDate")))
+    link=urlsplit(current.findtext("link")).path
+    assert link.startswith(f"/{lang}/insights/") and (root/link.strip("/")/"index.html").is_file()
+    date=parsedate_to_datetime(current.findtext("pubDate")).astimezone(timezone(timedelta(hours=9))).date()
+    manifest=source.parent/'editorial'/link.strip('/').split('/')[-1]/'story.json'
+    edition=json.loads(manifest.read_text())["editions"].get(lang,{}) if manifest.exists() else {}
+    feature=edition.get("feature",{})
+    heading=escape(current.findtext("title"))
+    summary=escape(current.findtext("description") or "")
+    if feature.get("figure") and feature.get("caption"):
+        content=f'<strong>{escape(feature["figure"])}</strong><span>{escape(feature["caption"])}</span><h2>{escape(feature.get("headline") or current.findtext("title"))}</h2>'
+    else:
+        content=f'<h2>{heading}</h2><p>{summary}</p>'
+    focus=f"""<div class="journal-focus"><section class="journal-feature"><a class="journal-story" href="{escape(link)}">
+       <span>{T("注目の調査","IN FOCUS")}　/　{date}</span>
+       {content}<b>{T("調査記事を読む","Read the analysis")}　→</b></a></section>{button('feature')}</div>"""
+    s,n=re.subn('<section class="rd-section rd-featured-article">.*?</section>',"",s,flags=re.S)
+    assert n==1
+    block=re.search(r'<section class="rd-section"><div class="rd-section-head"><h2>(?:Latest articles|最新の記事)</h2>.*?</section>',s,re.S)
+    if not block:raise ValueError("Missing latest research list")
+    latest=block[0].split("<!--follow-->")[0]+"</section>"
+    latest=re.sub(r'All [0-9,]+ articles|記事の一覧（[0-9,]+本）',T('調査一覧','All research'),latest)
+    latest=latest.replace('Latest articles','More research').replace('最新の記事','最近の調査')
+    s=s.replace(block[0],"")
+    s=s.replace('<aside class="rd-coverage',compare()+'<div class="journal-reading">'+focus+latest+'</div><aside class="rd-coverage',1)
+    assert 'journal-pair' in s
+    return s
+def simplify_footer(s):
+    # Retain the direct email signup and omit the second Substack destination.
+    def clean(match):
+        footer=match[0]
+        if "japanirindex.substack.com/subscribe" not in footer:
+            return footer
+        return re.sub(r'<a [^>]*href="https://japanirindex[.]substack[.]com/?"[^>]*>Substack</a>', '',footer)
+    return re.sub(r'<footer\b.*?</footer>',clean,s,flags=re.S)
+
+for lang in ('en','ja'):
+    def T(ja,en):return ja if lang=='ja' else en
+    count=0;articles=0
+    for page in (root/lang).rglob('index.html'):
+        s=page.read_text()
+        if 'rd-mast-row' not in s:continue
+        count+=1
+        s=re.sub(r'(<a [^>]*href="[^"]*/insights/"[^>]*>)(Articles|記事)(</a>\s*<details class="nav-group"><summary>)\2</summary>',lambda m:m[1]+T("調査記事","Research")+m[3]+T("調査記事","Research")+"</summary>",s)
+        s,n=re.subn('(<button [^>]*class="nav-toggle")',lambda m:button('nav')+m[0],s,count=1)
+        assert n==1,page
+        s=s.replace('</head>',f'<link rel="stylesheet" href="{css}"/></head>')
+        if page.parent==root/lang:
+            s=home(s)
+            head=T('日本企業の英文開示スコアと調査 | Japan IR Index','Japan IR Index | Japanese Company Disclosure Scores & Research')
+            s=meta(s,'https://japanirindex.com/assets/share/'+lang+'-site.png',head,head)
+        elif page.parent.parent==root/lang/'insights':
+            articles+=1
+            slug=page.parent.name
+            title=title_of(s)
+            path=card(root,lang,slug,title,False,finding(s))
+            s=meta(s,'https://japanirindex.com'+path,title)
+            msg=T('次の開示で何が変わったか。Joe Changが企業の公表資料を読み、調査結果をお届けします。','I follow company filings to see what changed after the announcement. Get my next analysis by email. — Joe Chang')
+            def invitation(m):
+                if invitation.used:return ''
+                invitation.used=True
+                links=re.search('<p class="jir-mailing-secondary">.*?</p>',m[0],re.S)
+                return '<aside class="jir-mailing journal-end"><p>'+msg+'</p>'+button('article')+'<small>'+T('無料・Substack経由','Free via Substack')+'</small>'+(links[0] if links else '')+'</aside>'
+            invitation.used=False
+            s=re.sub('<aside [^>]*class="jir-mailing".*?</aside>',invitation,s,flags=re.S)
+            if not invitation.used:s=s.replace('</main>',invitation([''])+'</main>',1)
+        s=s.replace('utm_content=article"',f'utm_content=article-{page.parent.name}"')
+        page.write_text(simplify_footer(s))
+    print(lang,count,'navigation links,',articles,'article cards')

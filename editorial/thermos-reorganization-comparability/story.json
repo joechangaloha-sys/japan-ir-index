@@ -5,12 +5,22 @@
     "ja": {
       "title": "サーモス再編、約230億円は売却代金ではない。次の決算で何を比べるか",
       "description": "日本酸素HDのサーモス再編で、決算はいつ、どう変わるのか。前年同期との比較と、支配喪失に伴う約230億円の会計上の利得を日英の開示から整理する。",
-      "section": "決算の比較可能性"
+      "section": "決算の比較可能性",
+      "feature": {
+        "figure": "約230億円",
+        "caption": "支配喪失に伴う会計上の利得の見込み",
+        "headline": "サーモス再編で、現金はいくら入るのか。"
+      }
     },
     "en": {
       "title": "Thermos reorganization: Why the ¥23 billion gain isn’t sale proceeds",
       "description": "Nippon Sanso expects to report Thermos separately before losing control. Why the estimated ¥23 billion gain isn’t sale proceeds, and what to compare next.",
-      "section": "Earnings comparability"
+      "section": "Earnings comparability",
+      "feature": {
+        "figure": "¥23 billion",
+        "caption": "Estimated accounting gain",
+        "headline": "How much cash would Nippon Sanso receive in the Thermos deal?"
+      }
     }
   }
 }
