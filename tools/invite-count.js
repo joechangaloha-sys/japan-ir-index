@@ -1,4 +1,4 @@
-// Temporary, aggregate source attribution. Only panel activations send a count.
+// Temporary, aggregate source attribution. Visit rates apply only to the designated pages.
 (() => {
   const start = Date.parse('2026-12-29T00:00:00+09:00');
   const end = Date.parse('2027-01-28T00:00:00+09:00');
@@ -9,6 +9,17 @@
     try { sessionStorage.removeItem(key); } catch {}
   }
   const loaded = Date.now();
+  // Expiry also applies after navigating away, when a page timer may be suspended.
+  if (loaded >= start) {
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; --i) {
+        const name = sessionStorage.key(i);
+        if (!name?.startsWith('invitation-visit-20261229:')) continue;
+        const until = JSON.parse(sessionStorage.getItem(name))?.[0];
+        if (!(until > loaded && until <= Math.min(loaded + ttl, end))) sessionStorage.removeItem(name);
+      }
+    } catch {}
+  }
   if (loaded < start || loaded >= end) {
     if (loaded >= end) clear();
     return;
@@ -82,6 +93,56 @@
   if (!code || !/^(en|ja)-[a-z0-9-]+$/.test(code)) return;
   const target = document.querySelector('main .reader-invite .invite-action a');
   if (!target) return;
+  // Count one visible visit and its first invitation activation per page per tab.
+  // The key is identical for everyone. The expiry and clicked flag stay local.
+  function enableRate() {
+    if (typeof navigator === 'undefined' || navigator.webdriver ||
+        /bot[^a-z]|bot$|spider|crawler|headless|lighthouse|preview|slurp|monitoring|pagespeed|facebookexternalhit|googleother|curl\/|wget\//i.test(navigator.userAgent)) return () => {};
+    const slot = 'invitation-visit-20261229:' + code;
+    const dayJST = t => Math.floor((t + 9 * 3600000) / 86400000);
+    function send(kind) {
+      fetch('/assets/invite-rate-30d/' + kind + '/' + code + '.txt', {
+        method: 'HEAD', mode: 'same-origin', credentials: 'omit',
+        referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true
+      }).catch(() => {});
+    }
+    function readVisit(now) {
+      const row = JSON.parse(sessionStorage.getItem(slot) || 'null');
+      if (Array.isArray(row) && Number.isFinite(row[0]) && row[0] > now &&
+          row[0] <= Math.min(now + ttl, end) && typeof row[1] === 'boolean') return row;
+      sessionStorage.removeItem(slot);
+      return null;
+    }
+    function save(row) {
+      const value = JSON.stringify(row);
+      sessionStorage.setItem(slot, value);
+      return sessionStorage.getItem(slot) === value;
+    }
+    function record(clicked) {
+      try {
+        const now = Date.now();
+        const visit = readVisit(now);
+        if (now < start || now >= end || document.visibilityState !== 'visible' || document.prerendering) return;
+        if (!visit) {
+          const until = Math.min(now + ttl, end);
+          if (!save([until, clicked])) return;
+          setTimeout(() => { try { readVisit(Date.now()); } catch {} }, until - now);
+          send('visit');
+          if (clicked) send('clicked');
+        } else if (clicked && !visit[1] && save([visit[0], true])) {
+          // A click after midnight belongs to the preceding visit's Tokyo date.
+          send(dayJST(visit[0] - ttl) === dayJST(now) ? 'clicked' : 'overnight');
+        }
+      } catch {} // If tab storage is unavailable, omit both sides of the rate.
+    }
+    const onView = () => record(false);
+    document.addEventListener('visibilitychange', onView);
+    document.addEventListener('prerenderingchange', onView);
+    window.addEventListener('pageshow', onView);
+    onView();
+    return () => record(true);
+  }
+  const markVisitClicked = enableRate();
   let last = 0;
   function count(event) {
     if (!event.isTrusted || event.defaultPrevented) return;
@@ -89,6 +150,7 @@
     const now = Date.now();
     if (now < start || now >= end || now - last < 1500) return;
     last = now;
+    markVisitClicked();
     const label = now < expiry ? source : 'unknown';
     fetch('/assets/invite-30d/' + label + '/' + code + '.txt', {
       method: 'HEAD', mode: 'same-origin', credentials: 'omit',
