@@ -19,6 +19,14 @@ js=asset('pair.js')
 comparison_css=asset('comparison-invite.css')
 counter=asset('invite-count.js')
 (assets/'invite-30d').mkdir(exist_ok=True)
+categories=re.search("const channels = '([^']+)'", (source/'invite-count.js').read_text())[1].split()
+# Remember the source before automatic language selection and legacy redirects.
+entry_script='<script>'+(source/'invite-count.js').read_text()+'</script>'
+def capture_entry(html):
+    # Keep encoding metadata before script text, then capture before a language redirect.
+    return re.sub(r'(<meta charset="utf-8"\s*/?>)',lambda m:m[0]+entry_script,html,count=1,flags=re.I)
+neutral=root/'index.html'
+neutral.write_text(capture_entry(neutral.read_text()))
 data=json.loads((assets/'compare-data.json').read_text())
 def button(slot):
     label=T('メールで購読','Subscribe') if slot=='nav' else T('新しい調査をメールで受け取る','Get new research by email')
@@ -85,7 +93,12 @@ for lang in ('en','ja'):
     count=0;articles=0
     for page in (root/lang).rglob('index.html'):
         s=page.read_text()
-        if 'rd-mast-row' not in s:continue
+        if 'rd-mast-row' not in s:
+            if 'http-equiv="refresh"' in s:
+                page.write_text(capture_entry(s))
+            continue
+        if page.parent!=root/lang/'compare':
+            s=s.replace('</head>',f'<script defer src="{counter}"></script></head>')
         count+=1
         s=re.sub(r'(<a [^>]*href="[^"]*/insights/"[^>]*>)(Articles|記事)(</a>\s*<details class="nav-group"><summary>)\2</summary>',lambda m:m[1]+T("調査記事","Research")+m[3]+T("調査記事","Research")+"</summary>",s)
         s,n=re.subn('(<button [^>]*class="nav-toggle")',lambda m:button('nav')+m[0],s,count=1)
@@ -100,16 +113,20 @@ for lang in ('en','ja'):
                   'This site does not collect personal information. There are no cookies, analytics, ads or accounts; the only thing kept in your browser is your language choice.')
             summary=T('Cloudflareで閲覧状況と購読ボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
                       'We use Cloudflare to measure site traffic and subscription button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
-            detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページの購読ボタンを押すと、同じサイトに言語別の集計用リクエストを送ります。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
-                     'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
+            detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページの購読ボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。購読ボタンを押したときだけ、ページ、言語、流入元の分類を集計用に送り、Cloudflareの接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
+                     'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. Only a click on the invitation sends the category, page and language to our counter. We use Cloudflare’s aggregate network country estimates. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
             if old in s:
-                s=s.replace(old,summary)
+                s=s.replace(old,summary).replace('Nothing else is stored.', 'The temporary source category uses sessionStorage.').replace('ほかには何も保存しません。','流入元の分類の一時保存にはsessionStorageを使います。')
                 s=s.replace(summary+'</p></div>',summary+'</p><p>'+detail+'</p></div>',1)
                 s=s.replace('13 November 2026','28 December 2026').replace('2026年11月13日','2026年12月28日')
                 assert detail in s
         elif page.parent==root/lang/'compare':
             code=lang+'-comparison'
             (assets/'invite-30d'/(code+'.txt')).write_text('Newsletter invitation. No form data.\n')
+            for category in categories:
+                folder=assets/'invite-30d'/category
+                folder.mkdir(exist_ok=True)
+                shutil.copyfile(assets/'invite-30d'/(code+'.txt'),folder/(code+'.txt'))
             s=s.replace('</head>',f'<script defer src="{counter}" data-panel="{code}"></script></head>')
             s=simplify_footer(s)
             # Move the footer's invitation into the reading flow. Preserve the social links.
