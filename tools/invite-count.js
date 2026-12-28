@@ -100,8 +100,22 @@
         /bot[^a-z]|bot$|spider|crawler|headless|lighthouse|preview|slurp|monitoring|pagespeed|facebookexternalhit|googleother|curl\/|wget\//i.test(navigator.userAgent)) return () => {};
     const slot = 'invitation-visit-20261229:' + code;
     const dayJST = t => Math.floor((t + 9 * 3600000) / 86400000);
-    function send(kind) {
-      fetch('/assets/invite-rate-30d/' + kind + '/' + code + '.txt', {
+    // Use the original source only while its tab-wide expiry is still valid.
+    // The page record never renews that expiry or copies a referring URL.
+    function visitAttribution(now, old) {
+      if (old) return old[4] ?? 'unavailable';
+      if (now >= expiry || source === 'unknown') return 'unknown';
+      return source === 'internal' ? 'internal' : expiry;
+    }
+    function visitSource(now, hint) {
+      if (hint === 'internal' || hint === 'unknown') return hint;
+      if (!Number.isFinite(hint) || now >= hint) return 'unavailable';
+      const remembered = read(now);
+      return remembered && remembered[1] === hint ? remembered[0] : 'unavailable';
+    }
+    function send(kind, label) {
+      const name = label ? code + '/' + label : code;
+      fetch('/assets/invite-rate-30d/' + kind + '/' + name + '.txt', {
         method: 'HEAD', mode: 'same-origin', credentials: 'omit',
         referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true
       }).catch(() => {});
@@ -148,15 +162,17 @@
         const firstView = !old?.[2] && (qualified || (click && fraction() > 0));
         const viewClick = click && !old?.[3] && (firstView || !!old?.[2]);
         if (old && !firstClick && !firstView && !viewClick) return old;
-        const row = [until, click || !!old?.[1], firstView || !!old?.[2], viewClick || !!old?.[3]];
+        const hint = visitAttribution(now, old);
+        const row = [until, click || !!old?.[1], firstView || !!old?.[2], viewClick || !!old?.[3], hint];
         if (!save(row)) return;
+        const label = visitSource(now, hint);
         if (!old) {
           setTimeout(() => { try { readVisit(Date.now()); } catch {} }, until - now);
-          send('visit');
+          send('visit', label);
         }
         if (firstClick) send(late ? 'overnight' : 'clicked');
-        if (firstView) send(late ? 'late-seen' : 'seen');
-        if (viewClick) send(late ? 'late-seen-click' : 'seen-click');
+        if (firstView) send(late ? 'late-seen' : 'seen', label);
+        if (viewClick) send(late ? 'late-seen-click' : 'seen-click', label);
         return row;
       } catch {} // Exclude visits without usable tab storage.
     }

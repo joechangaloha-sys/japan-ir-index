@@ -117,12 +117,12 @@ for lang in ('en','ja'):
                      '購読案内のあるページごとに、訪問数、ボタンの表示、クリック、表示後のクリックを集計します。'
                      '表示中のタブでボタンの半分以上が1秒間続けて画面に入った場合、またはそれより早く画面上のボタンを押した場合に、表示と数えます。スクロール履歴は記録しません。'
                      'このタブのsessionStorageに、ページごとの訪問・表示・クリック・表示後のクリックの有無と有効期限を最大30分間記憶し、各割合の計算では重複を除きます。'
-                     'ページと言語を集計用に送ります。流入元の分類を送るのは購読ボタンを押したときだけです。Cloudflareの接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
+                     '購読ボタンを押さない場合も、訪問・表示・クリックの集計用にページ、言語、流入元の分類をこのサイトに送ります。Cloudflareで接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
                      'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. '
                      'For each invitation page we count visits, clicks, times the button comes into view and clicks following a view. '
                      'We count a view when at least half the button is on screen for one continuous second in a visible tab, or when you click the visible button sooner. '
                      'Each visit counts once per rate. This tab stores these flags and their expiry for up to 30 minutes per page in sessionStorage. We do not record scrolling history. '
-                     'These counts identify the page and language. Only an invitation click sends the source category. We use Cloudflare’s aggregate network country estimates. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
+                     'For visits, button views and clicks we send the page, language and broad source category to this site, even if you never click. We use aggregate network country estimates from Cloudflare. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
             if old in s:
                 s=s.replace(old,summary).replace('Nothing else is stored.', 'The temporary source category and visit flags use sessionStorage.').replace('ほかには何も保存しません。','流入元の分類と訪問・表示・クリック・表示後のクリックの有無の一時保存にはsessionStorageを使います。')
                 s=s.replace(summary+'</p></div>',summary+'</p><p>'+detail+'</p></div>',1)
@@ -135,6 +135,10 @@ for lang in ('en','ja'):
                 folder=assets/'invite-rate-30d'/kind
                 folder.mkdir(exist_ok=True,parents=True)
                 (folder/(code+'.txt')).write_text('Aggregate invitation rate. No form data.\n')
+                if kind not in ('clicked','overnight'):
+                    (folder/code).mkdir(exist_ok=True)
+                    for label in categories+['unavailable']:
+                        shutil.copyfile(folder/(code+'.txt'),folder/code/(label+'.txt'))
             for category in categories:
                 folder=assets/'invite-30d'/category
                 folder.mkdir(exist_ok=True)
