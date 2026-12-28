@@ -17,6 +17,8 @@ def asset(name):
 css=asset('dispatch.css')
 js=asset('pair.js')
 comparison_css=asset('comparison-invite.css')
+counter=asset('invite-count.js')
+(assets/'invite-30d').mkdir(exist_ok=True)
 data=json.loads((assets/'compare-data.json').read_text())
 def button(slot):
     label=T('メールで購読','Subscribe') if slot=='nav' else T('新しい調査をメールで受け取る','Get new research by email')
@@ -93,7 +95,22 @@ for lang in ('en','ja'):
             s=home(s)
             head=T('日本企業の英文開示スコアと調査 | Japan IR Index','Japan IR Index | Japanese Company Disclosure Scores & Research')
             s=meta(s,'https://japanirindex.com/assets/share/'+lang+'-site.png',head,head)
+        elif page.parent==root/lang/'privacy':
+            old=T('このサイトは個人情報を集めません。Cookie、アクセス解析、広告、アカウントはありません。ブラウザに残るのは表示言語の設定だけです。',
+                  'This site does not collect personal information. There are no cookies, analytics, ads or accounts; the only thing kept in your browser is your language choice.')
+            summary=T('Cloudflareで閲覧状況と購読ボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
+                      'We use Cloudflare to measure site traffic and subscription button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
+            detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページの購読ボタンを押すと、同じサイトに言語別の集計用リクエストを送ります。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
+                     'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
+            if old in s:
+                s=s.replace(old,summary)
+                s=s.replace(summary+'</p></div>',summary+'</p><p>'+detail+'</p></div>',1)
+                s=s.replace('13 November 2026','28 December 2026').replace('2026年11月13日','2026年12月28日')
+                assert detail in s
         elif page.parent==root/lang/'compare':
+            code=lang+'-comparison'
+            (assets/'invite-30d'/(code+'.txt')).write_text('Newsletter invitation. No form data.\n')
+            s=s.replace('</head>',f'<script defer src="{counter}" data-panel="{code}"></script></head>')
             s=simplify_footer(s)
             # Move the footer's invitation into the reading flow. Preserve the social links.
             s,n=re.subn(r'<nav [^>]*class="jir-follow"[^>]*>.*?(<div class="jir-follow-links">.*?</div>)</nav>',r'\1',s,flags=re.S)
