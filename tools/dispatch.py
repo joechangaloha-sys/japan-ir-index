@@ -114,21 +114,24 @@ for lang in ('en','ja'):
             summary=T('Cloudflareで閲覧状況と購読ボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
                       'We use Cloudflare to measure site traffic and subscription button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
             detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページの購読ボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。'
-                     '購読案内のあるページごとに、画面に表示された訪問数と、購読ボタンが押された訪問数を集計します。'
-                     'このタブのsessionStorageに、ページごとの訪問・クリックの有無と有効期限を最大30分間記憶し、その間の再訪や複数回のクリックはクリック率の計算でそれぞれ1回と数えます。'
+                     '購読案内のあるページごとに、訪問数、ボタンの表示、クリック、表示後のクリックを集計します。'
+                     '表示中のタブでボタンの半分以上が1秒間続けて画面に入った場合、またはそれより早く画面上のボタンを押した場合に、表示と数えます。スクロール履歴は記録しません。'
+                     'このタブのsessionStorageに、ページごとの訪問・表示・クリック・表示後のクリックの有無と有効期限を最大30分間記憶し、各割合の計算では重複を除きます。'
                      'ページと言語を集計用に送ります。流入元の分類を送るのは購読ボタンを押したときだけです。Cloudflareの接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
                      'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. '
-                     'For each invitation page we count visible visits and visits with a click. This tab keeps a visit flag, a click flag and their expiry for up to 30 minutes per page in sessionStorage. Repeat visits and clicks within that window count once toward the rate. '
+                     'For each invitation page we count visits, clicks, times the button comes into view and clicks following a view. '
+                     'We count a view when at least half the button is on screen for one continuous second in a visible tab, or when you click the visible button sooner. '
+                     'Each visit counts once per rate. This tab stores these flags and their expiry for up to 30 minutes per page in sessionStorage. We do not record scrolling history. '
                      'These counts identify the page and language. Only an invitation click sends the source category. We use Cloudflare’s aggregate network country estimates. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
             if old in s:
-                s=s.replace(old,summary).replace('Nothing else is stored.', 'The temporary source category and visit flags use sessionStorage.').replace('ほかには何も保存しません。','流入元の分類と訪問・クリックの有無の一時保存にはsessionStorageを使います。')
+                s=s.replace(old,summary).replace('Nothing else is stored.', 'The temporary source category and visit flags use sessionStorage.').replace('ほかには何も保存しません。','流入元の分類と訪問・表示・クリック・表示後のクリックの有無の一時保存にはsessionStorageを使います。')
                 s=s.replace(summary+'</p></div>',summary+'</p><p>'+detail+'</p></div>',1)
                 s=s.replace('13 November 2026','28 December 2026').replace('2026年11月13日','2026年12月28日')
                 assert detail in s
         elif page.parent==root/lang/'compare':
             code=lang+'-comparison'
             (assets/'invite-30d'/(code+'.txt')).write_text('Newsletter invitation. No form data.\n')
-            for kind in ('visit','clicked','overnight'):
+            for kind in ('visit', 'clicked', 'overnight', 'seen', 'seen-click', 'late-seen', 'late-seen-click'):
                 folder=assets/'invite-rate-30d'/kind
                 folder.mkdir(exist_ok=True,parents=True)
                 (folder/(code+'.txt')).write_text('Aggregate invitation rate. No form data.\n')

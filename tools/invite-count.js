@@ -94,7 +94,7 @@
   const target = document.querySelector('main .reader-invite .invite-action a');
   if (!target) return;
   // Count one visible visit and its first invitation activation per page per tab.
-  // The key is identical for everyone. The expiry and clicked flag stay local.
+  // The key is identical for everyone. No identifiers are stored.
   function enableRate() {
     if (typeof navigator === 'undefined' || navigator.webdriver ||
         /bot[^a-z]|bot$|spider|crawler|headless|lighthouse|preview|slurp|monitoring|pagespeed|facebookexternalhit|googleother|curl\/|wget\//i.test(navigator.userAgent)) return () => {};
@@ -118,29 +118,93 @@
       sessionStorage.setItem(slot, value);
       return sessionStorage.getItem(slot) === value;
     }
-    function record(clicked) {
+    // Keep the visit, view and click flags together. No scroll data leave the page.
+    function active(now) {
+      return now >= start && now < end && document.visibilityState === 'visible' && !document.prerendering;
+    }
+    function fraction() {
+      if (!target.getBoundingClientRect) return 0;
+      const r = target.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return 0;
+      const viewport = window.visualViewport;
+      const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0;
+      const left = Math.max(r.left, x), top = Math.max(r.top, y);
+      const right = Math.min(r.right, x + (viewport?.width || window.innerWidth));
+      const bottom = Math.min(r.bottom, y + (viewport?.height || window.innerHeight));
+      if (right <= left || bottom <= top) return 0;
+      if (target.checkVisibility && !target.checkVisibility({opacityProperty:true, visibilityProperty:true})) return 0;
+      // Ignore a button covered at its visible center by a menu or sticky header.
+      if (document.elementFromPoint && !target.contains(document.elementFromPoint((left + right)/2, (top + bottom)/2))) return 0;
+      return (right - left) * (bottom - top) / (r.width * r.height);
+    }
+    function record(click, qualified = false) {
       try {
         const now = Date.now();
-        const visit = readVisit(now);
-        if (now < start || now >= end || document.visibilityState !== 'visible' || document.prerendering) return;
-        if (!visit) {
-          const until = Math.min(now + ttl, end);
-          if (!save([until, clicked])) return;
+        const old = readVisit(now);
+        if (!active(now)) return;
+        const until = old ? old[0] : Math.min(now + ttl, end);
+        const late = dayJST(until - ttl) !== dayJST(now);
+        const firstClick = click && !old?.[1];
+        const firstView = !old?.[2] && (qualified || (click && fraction() > 0));
+        const viewClick = click && !old?.[3] && (firstView || !!old?.[2]);
+        if (old && !firstClick && !firstView && !viewClick) return old;
+        const row = [until, click || !!old?.[1], firstView || !!old?.[2], viewClick || !!old?.[3]];
+        if (!save(row)) return;
+        if (!old) {
           setTimeout(() => { try { readVisit(Date.now()); } catch {} }, until - now);
           send('visit');
-          if (clicked) send('clicked');
-        } else if (clicked && !visit[1] && save([visit[0], true])) {
-          // A click after midnight belongs to the preceding visit's Tokyo date.
-          send(dayJST(visit[0] - ttl) === dayJST(now) ? 'clicked' : 'overnight');
         }
-      } catch {} // If tab storage is unavailable, omit both sides of the rate.
+        if (firstClick) send(late ? 'overnight' : 'clicked');
+        if (firstView) send(late ? 'late-seen' : 'seen');
+        if (viewClick) send(late ? 'late-seen-click' : 'seen-click');
+        return row;
+      } catch {} // Exclude visits without usable tab storage.
     }
-    const onView = () => record(false);
+    let timer = null, countedUntil = 0;
+    function cancelView() {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+    }
+    function checkView() {
+      const now = Date.now();
+      if (!active(now) || countedUntil > now || fraction() < 0.5) {
+        cancelView();
+        return;
+      }
+      if (timer !== null) return;
+      timer = setTimeout(() => {
+        timer = null;
+        if (active(Date.now()) && fraction() >= 0.5) {
+          const row = record(false, true);
+          if (row?.[2]) countedUntil = row[0];
+        }
+      }, 1000);
+    }
+    function onView() {
+      const row = record(false);
+      countedUntil = row?.[2] ? row[0] : 0;
+      checkView();
+    }
     document.addEventListener('visibilitychange', onView);
     document.addEventListener('prerenderingchange', onView);
     window.addEventListener('pageshow', onView);
+    window.addEventListener('pagehide', cancelView);
+    window.addEventListener('resize', checkView);
+    window.visualViewport?.addEventListener('resize', checkView);
+    window.visualViewport?.addEventListener('scroll', checkView, {passive:true});
+    window.addEventListener('scroll', checkView, {passive:true});
+    if (window.IntersectionObserver) {
+      const watcher = new window.IntersectionObserver(entries => {
+        if (entries.some(e => e.intersectionRatio < 0.5)) cancelView();
+        checkView();
+      }, {threshold:[0, 0.5, 1]});
+      watcher.observe(target);
+    }
     onView();
-    return () => record(true);
+    return () => {
+      const row = record(true);
+      if (row?.[2]) { countedUntil = row[0]; cancelView(); }
+    };
   }
   const markVisitClicked = enableRate();
   let last = 0;
