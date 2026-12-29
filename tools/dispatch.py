@@ -6,6 +6,7 @@ from email.utils import parsedate_to_datetime
 from datetime import timezone, timedelta
 from html import escape,unescape
 import sys,re,json,shutil,hashlib
+from insight_checks import archive_topics, article_schema
 from cards import finding,card,meta,title_of
 source=Path(__file__).parent
 root=Path(sys.argv[1])
@@ -160,12 +161,15 @@ for lang in ('en','ja'):
             </aside>"""
             assert s.count('</main>')==1
             s=s.replace('</main>',invite+'</main>')
+        elif page.parent==root/lang/'insights':
+            s=archive_topics(s,lang)
         elif page.parent.parent==root/lang/'insights':
             articles+=1
             slug=page.parent.name
             title=title_of(s)
             path=card(root,lang,slug,title,False,finding(s))
-            s=meta(s,'https://japanirindex.com'+path,title)
+            image='https://japanirindex.com'+path
+            s=article_schema(meta(s,image,title),image)
             msg=T('次の開示で何が変わったか。Joe Changが企業の公表資料を読み、調査結果をお届けします。','I follow company filings to see what changed after the announcement. Get my next analysis by email. — Joe Chang')
             def invitation(m):
                 if invitation.used:return ''
