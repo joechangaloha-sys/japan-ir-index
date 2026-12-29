@@ -6,6 +6,7 @@ from email.utils import parsedate_to_datetime
 from datetime import timezone, timedelta
 from html import escape,unescape
 import sys,re,json,shutil,hashlib
+from source_links import apply_links
 from insight_checks import archive_topics, article_schema
 from cards import finding,card,meta,title_of
 source=Path(__file__).parent
@@ -190,3 +191,5 @@ for lang in ('en','ja'):
         assert 'japanirindex.substack.com' not in s and s.count('id="social-follow"')==1, page
         page.write_text(s)
     print(lang,count,'navigation links,',articles,'article cards')
+
+apply_links(root)
