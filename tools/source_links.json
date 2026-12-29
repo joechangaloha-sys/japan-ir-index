@@ -3,6 +3,10 @@
     "direct",
     "https://about.mercari.com/files/corporate-governance-report-20261001-en.pdf"
   ],
+  "https://cdn-nc.yokogawa.com/1/20561/tabs/ir_2025yreports-03-en.pdf": [
+    "direct",
+    "https://cdn-nc.yokogawa.com/1/20561/tabs/ir_2025yreports-en.pdf#page=14"
+  ],
   "https://contents.xj-storage.jp/public-list/GetList2.aspx?company=AS04298&len=2000&output=json": [
     "archive",
     "https://www.dts.co.jp/en/news/irnews/"
@@ -38,6 +42,10 @@
   "https://corp.moneyforward.com/assets/aboutus/governance/pdf/corporate-governance-report_en.pdf": [
     "direct",
     "https://corp.moneyforward.com/assets/pdf/aboutus/governance/corporate-governance-report_en.pdf"
+  ],
+  "https://d21xsz2za2b5mz.cloudfront.net/9417/1524/3362/en_medium_term_business_policy_fy2027.pdf": [
+    "direct",
+    "https://d21xsz2za2b5mz.cloudfront.net/9417/1524/3362/en_medium-term_business_policy_fy2027.pdf"
   ],
   "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N1W9": [
     "filing",
@@ -179,6 +187,14 @@
     "direct",
     "https://www.mufg.jp/dam/ir/stock/meeting/pdf/opinion2406_en.pdf"
   ],
+  "https://v4.eir-parts.net/V4Public/eir/2492/en/announcement/announcement_1.js": [
+    "archive",
+    "https://corp.infomart.co.jp/en/ir/press/"
+  ],
+  "https://v4.eir-parts.net/V4Public/eir/9413/en/announcement/announcement_7.js": [
+    "archive",
+    "https://www.txhd.co.jp/en/news/"
+  ],
   "https://www.ainj.co.jp/corporate/assets/upload/news/forecast_revision_260601.pdf": [
     "archive",
     "https://www.ainj.co.jp/corporate/ir/news/"
@@ -194,6 +210,10 @@
   "https://www.createsdhd.co.jp/en/irinfomation/irnews/": [
     "direct",
     "https://www.createsdhd.co.jp/en/irinfomation/irlibrary/irnews/"
+  ],
+  "https://www.daitonet.co.jp/eng/": [
+    "language",
+    "https://www.daitonet.co.jp/"
   ],
   "https://www.denka.co.jp/eng/pdf/ir/presentation/20260807_denka_ir_materials_en.pdf": [
     "direct",
@@ -375,6 +395,10 @@
     "direct",
     "https://www.nipponkayaku.co.jp/english/contact.html"
   ],
+  "https://www.nishimatsu.co.jp/eng/contact/": [
+    "direct",
+    "https://www.nishimatsu.co.jp/eng/contact/input"
+  ],
   "https://www.nishimatsu.co.jp/eng/ir/library/pdf/factbook-march2026.xlsx": [
     "archive",
     "https://www.nishimatsu.co.jp/eng/ir/library/"
@@ -430,6 +454,10 @@
   "https://www.round1-group.co.jp/docs/pdf/2026/20260604_meeting.pdf": [
     "archive",
     "https://www.round1-group.co.jp/en/ir/"
+  ],
+  "https://www.samco.co.jp/en/ir/library/event/": [
+    "archive",
+    "https://www.samco.co.jp/en/ir/library/"
   ],
   "https://www.sanki.co.jp/en/": [
     "ir",
@@ -506,6 +534,10 @@
   "https://www.teldevice.co.jp/ir/ir_data/tanshin/ir_tansin260427.pdf": [
     "archive",
     "https://www.teldevice.co.jp/ir/materials/financial-results/"
+  ],
+  "https://www.tocalo.co.jp/english/ir/management/plan/": [
+    "direct",
+    "https://www.tocalo.co.jp/english/ir/management/plan.html"
   ],
   "https://www.toda.co.jp/english/about_us/finance.php": [
     "direct",

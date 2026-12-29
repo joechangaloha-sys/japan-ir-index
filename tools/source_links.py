@@ -35,6 +35,8 @@ def repair(text, lang):
         if mode == 'meeting':
             title += '（第118回、78ページ）' if ja else ' (118th meeting, p. 78)'
             label = '株主総会の公式ページ ↗' if ja else 'Official meeting page ↗'
+        elif mode == 'language':
+            label = '企業サイト（英語は「ENG」を選択） ↗' if ja else 'Company website (select ENG for English) ↗'
         elif mode == 'ir':
             label = '企業のIR情報 ↗' if ja else 'Company IR page ↗'
         elif mode == 'archive':
