@@ -31,6 +31,9 @@ def card(root,lang,slug,title,cjd,detail=''):
     d.text((101,48),brand,font=font(44,False,True),fill=fg)
     d.text((1138,64),lang.upper()+'   /   '+('M&A' if cjd else 'RESEARCH'),font=font(23),fill=fg,anchor='ra')
     d.line((62,143,1138,143),fill='#A38550' if cjd else '#91B2C4',width=2)
+    if slug=='kajima-fudo-tetra-tender-offer' and not cjd:
+        title='なぜ26.21％で成立するのか' if ja else 'Why 26.21% is enough'
+        detail='鹿島の不動テトラTOBとエフィッシモの議決権' if ja else 'Kajima’s tender offer for Fudo Tetra and Effissimo’s vote'
     if slug.startswith('thermos-'):
         title='約230億円の利益見込み' if ja else '¥23 billion estimated gain'
         detail='サーモス再編で、現金はいくら入るのか' if ja else 'Thermos • How much cash changes hands?'

@@ -1,0 +1,26 @@
+{
+  "published": "2026-12-29",
+  "topic": "events",
+  "editions": {
+    "ja": {
+      "title": "鹿島の不動テトラTOB、なぜ26.21％の応募で成立するのか",
+      "description": "鹿島は不動テトラの非公開化に向け、株を売らない大株主の票をどう確保したのか。指数連動型ファンドの推定保有分と過去の総会の議決権行使比率から、買い付け下限の根拠を読み解く。",
+      "section": "非公開化と議決権",
+      "feature": {
+        "figure": "26.21％",
+        "caption": "鹿島が設定した買い付け下限の割合",
+        "headline": "不動テトラの非公開化に、指数連動型ファンドの賛成は必要か"
+      }
+    },
+    "en": {
+      "title": "Why Kajima’s bid for Fudo Tetra can succeed with just 26.21% of shares tendered",
+      "description": "Effissimo will keep its shares and vote with Kajima. Would the two need index funds’ votes to take Fudo Tetra private?",
+      "section": "Takeovers and voting rights",
+      "feature": {
+        "figure": "26.21%",
+        "caption": "Minimum stake Kajima must buy in the tender offer",
+        "headline": "Does Kajima need index funds’ votes to take Fudo Tetra private?"
+      }
+    }
+  }
+}
