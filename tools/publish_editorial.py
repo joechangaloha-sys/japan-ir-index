@@ -1,6 +1,6 @@
 """Add standalone editorial releases to the packaged site before rendering its homepage."""
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time
 from email.utils import format_datetime, parsedate_to_datetime
 from html import escape
 import json
@@ -9,10 +9,11 @@ from pathlib import Path
 from shutil import copyfile
 from xml.etree import ElementTree
 
+from rss_times import JAPAN_TIME, publication_time, sync_feed
+
 DOMAIN = "https://japanirindex.com"
 # The top bar's "edition · data as of" line, as the packaged site prints it on every page.
 EDITION_LINE = re.compile(r'<span>(?:<span class="rd-ed">[^<]*</span>(?: · )?)+</span>')
-JAPAN_TIME = timezone(timedelta(hours=9))
 
 
 def publish_editorial(site, editorial):
@@ -37,6 +38,9 @@ def publish_editorial(site, editorial):
                     updated = updated.replace("</head>", alternate + "</head>", 1)
                 if updated != html:
                     page.write_text(updated)
+
+    for lang in ("ja", "en"):
+        sync_feed(site, lang)
 
 
 def publish_edition(site, source, language, edition, published, topic):
@@ -79,7 +83,8 @@ def publish_edition(site, source, language, edition, published, topic):
         if any(positions[href] <= published for href in links if href in positions):
             first_card = match.start()
             break
-    pub_date = format_datetime(datetime.combine(published, time.min, JAPAN_TIME))
+    stamp = publication_time(source / f"{language}.html", published)
+    pub_date = format_datetime(stamp or datetime.combine(published, time.min, JAPAN_TIME))
     item = ElementTree.Element("item")
     for name, value in (("title", edition["title"]), ("link", url), ("guid", url),
                         ("pubDate", pub_date), ("description", edition["description"])):

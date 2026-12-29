@@ -36,3 +36,7 @@ and feeds with its publication date and edition-specific link. The Pages build u
 each feed to show the four newest stories on the corresponding homepage, including
 the featured story. Before uploading the site, it checks that every story under
 each edition’s insights directory appears in its archive and feed.
+
+## Article publication times
+
+Set each edition’s `<meta property="article:published_time" content="2026-12-29T12:38:59+09:00">` to its own original publication time, including the UTC offset. Its date in Japan must match the story date. Keep that time unchanged when editing and update `article:modified_time` separately. The build orders both insight feeds by publication time, preserves existing GUIDs and checks the final feeds before deployment. Legacy pages through December 20, 2026 may have only a date.
