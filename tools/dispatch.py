@@ -33,6 +33,20 @@ def capture_entry(html):
 neutral=root/'index.html'
 neutral.write_text(capture_entry(neutral.read_text()))
 data=json.loads((assets/'compare-data.json').read_text())
+def article_counter(html, directory, language, slug):
+    if not re.fullmatch('[a-z0-9-]+',slug):
+        raise ValueError(slug)
+    edition=f'{language}-{slug}'
+    for platform in ('note','x'):
+        folder=directory/'follow-click'/platform
+        folder.mkdir(parents=True,exist_ok=True)
+        (folder/(edition+'.txt')).write_text('Aggregate article profile clicks only.\n')
+    html,n=re.subn(r'(<script defer src="/assets/invite-count[.]js[^"]*")',
+                   rf'\1 data-article="{edition}"',html)
+    if n!=1:
+        raise ValueError(f'Expected one counter for {edition}, got {n}')
+    return html
+
 def button(slot):
     if slot == 'nav':
         label = 'フォロー' if lang == 'ja' else 'Follow'
@@ -126,12 +140,12 @@ for lang in ('en','ja'):
                   'This site does not collect personal information. There are no cookies, analytics, ads or accounts; the only thing kept in your browser is your language choice.')
             summary=T('Cloudflareで閲覧状況とフォローボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
                       'We use Cloudflare to measure site traffic and follow button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
-            detail=T('サイト内の公式プロフィールへのリンクがクリックされた回数を、noteとXに分けて集計します。実際にフォローしたかどうかは分かりません。2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページのフォローボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。'
+            detail=T('サイト内の公式プロフィールへのリンクがクリックされた回数を、noteとXに分けて集計します。記事ページでは、記事別・言語別にも集計します。実際にフォローしたかどうかは分かりません。2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページのフォローボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。'
                      'フォロー案内のあるページごとに、訪問数、ボタンの表示、クリック、表示後のクリックを集計します。'
                      '表示中のタブでボタンの半分以上が1秒間続けて画面に入った場合、またはそれより早く画面上のボタンを押した場合に、表示と数えます。スクロール履歴は記録しません。'
                      'このタブのsessionStorageに、ページごとの訪問・表示・クリック・表示後のクリックの有無と有効期限を最大30分間記憶し、各割合の計算では重複を除きます。'
                      'フォローボタンを押さない場合も、訪問・表示・クリックの集計用にページ、言語、流入元の分類をこのサイトに送ります。Cloudflareで接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。',
-                     'We count clicks to our note and X profiles separately across the site. We cannot tell whether you follow us. From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. '
+                     'We count clicks to our note and X profiles separately across the site. On article pages we also count these clicks by article and language. We cannot tell whether you follow us. From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. '
                      'For each invitation page we count visits, clicks, times the button comes into view and clicks following a view. '
                      'We count a view when at least half the button is on screen for one continuous second in a visible tab, or when you click the visible button sooner. '
                      'Each visit counts once per rate. This tab stores these flags and their expiry for up to 30 minutes per page in sessionStorage. We do not record scrolling history. '
@@ -173,6 +187,7 @@ for lang in ('en','ja'):
         elif page.parent.parent==root/lang/'insights':
             articles+=1
             slug=page.parent.name
+            s=article_counter(s,assets,lang,slug)
             title=title_of(s)
             path=card(root,lang,slug,title,False,finding(s))
             image='https://japanirindex.com'+path

@@ -1,11 +1,14 @@
 // Count activations of the two official profiles, independently of the temporary study.
-// No user identifiers, cookies, query strings or referring page are sent.
+// No user identifiers, cookies, query strings or referrer URLs are sent.
 (() => {
   if (location.origin !== 'https://japanirindex.com' || window.top !== window) return;
   const profiles = new Map([
     ['https://note.com/japanirindex', 'note'],
     ['https://x.com/japanirindex', 'x']
   ]);
+  // Only a build-generated public edition key can select an article counter.
+  const edition = document.currentScript?.dataset?.article;
+  const suffix = /^(ja|en)-[a-z0-9-]+$/.test(edition) ? '/' + edition + '.txt' : '.txt';
   function followClick(event) {
     if (!event.isTrusted || event.defaultPrevented ||
         event.button !== (event.type === 'auxclick' ? 1 : 0)) return;
@@ -13,7 +16,7 @@
     if (!link) return;
     const platform = profiles.get(link.href.replace(/\/$/, ''));
     if (!platform) return;
-    fetch('/assets/follow-click/' + platform + '.txt', {
+    fetch('/assets/follow-click/' + platform + suffix, {
       method: 'HEAD', credentials: 'omit', mode: 'same-origin',
       referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true
     }).catch(() => {});
