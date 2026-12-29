@@ -1,3 +1,27 @@
+// Count activations of the two official profiles, independently of the temporary study.
+// No user identifiers, cookies, query strings or referring page are sent.
+(() => {
+  if (location.origin !== 'https://japanirindex.com' || window.top !== window) return;
+  const profiles = new Map([
+    ['https://note.com/japanirindex', 'note'],
+    ['https://x.com/japanirindex', 'x']
+  ]);
+  function followClick(event) {
+    if (!event.isTrusted || event.defaultPrevented ||
+        event.button !== (event.type === 'auxclick' ? 1 : 0)) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link) return;
+    const platform = profiles.get(link.href.replace(/\/$/, ''));
+    if (!platform) return;
+    fetch('/assets/follow-click/' + platform + '.txt', {
+      method: 'HEAD', credentials: 'omit', mode: 'same-origin',
+      referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true
+    }).catch(() => {});
+  }
+  document.addEventListener('click', followClick);
+  document.addEventListener('auxclick', followClick);
+})();
+
 // Temporary, aggregate source attribution. Visit rates apply only to the designated pages.
 (() => {
   const start = Date.parse('2026-12-29T00:00:00+09:00');
