@@ -96,3 +96,5 @@ html body #main .journal-reading .rd-section{margin-top:28px}
 html body #main .journal-pair{margin-bottom:22px}
 .journal-reading .rd-articles a strong{font-size:16px}
 }
+
+.journal-focus .follow-pair a.journal-mail{width:auto;flex:1 1 140px;padding-inline:10px}

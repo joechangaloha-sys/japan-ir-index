@@ -30,9 +30,15 @@ neutral=root/'index.html'
 neutral.write_text(capture_entry(neutral.read_text()))
 data=json.loads((assets/'compare-data.json').read_text())
 def button(slot):
-    label=T('メールで購読','Subscribe') if slot=='nav' else T('新しい調査をメールで受け取る','Get new research by email')
-    url=f'https://japanirindex.substack.com/subscribe?utm_source=japanirindex&amp;utm_medium=website&amp;utm_campaign={lang}&amp;utm_content={slot}'
-    return f'<a class="journal-mail" href="{url}" data-placement="{slot}">{label}</a>'
+    if slot == 'nav':
+        label = 'フォロー' if lang == 'ja' else 'Follow'
+        return f'<a class="journal-mail" data-placement="nav" href="#social-follow">{label}</a>'
+    def follow(network, url):
+        label = network+'でフォロー' if lang == 'ja' else 'Follow on '+network
+        return f'<a class="journal-mail" data-placement="{slot}" href="{url}">{label}</a>'
+    return ('<span class="follow-pair" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center">'+
+            follow('note','https://note.com/japanirindex') + follow('X','https://x.com/japanirindex') + '</span>')
+
 def compare():
     options=''
     for c in sorted(data['companies'],key=lambda c:c['t']):
@@ -81,13 +87,15 @@ def home(s):
     assert 'journal-pair' in s
     return s
 def simplify_footer(s):
-    # Retain the direct email signup and omit the second Substack destination.
-    def clean(match):
-        footer=match[0]
-        if "japanirindex.substack.com/subscribe" not in footer:
-            return footer
-        return re.sub(r'<a [^>]*href="https://japanirindex[.]substack[.]com/?"[^>]*>Substack</a>', '',footer)
-    return re.sub(r'<footer\b.*?</footer>',clean,s,flags=re.S)
+    s=s.replace('<h2>Follow and subscribe</h2>','<h2>Follow us on note and X</h2>').replace('<h2>新しい調査を受け取る</h2>', '<h2>noteとXでフォロー</h2>')
+    # The packaged site includes legacy subscription links on About and Contact.
+    s=re.sub(r'<li><a href="https://japanirindex[.]substack[.]com/">Substack</a>[^<]*</li>', '', s)
+    s=s.replace('<a href="https://japanirindex.substack.com/">Substack</a>','')
+    title=T('最新の調査記事はnoteとXでお知らせします。','Follow Japan IR Index on note and X for new research.')
+    s=re.sub(r'<aside [^>]*class="jir-mailing"[^>]*>.*?(?=<p class="jir-mailing-secondary">)',
+             f'<aside class="jir-mailing"><p>{title}</p>'+button('archive'),s,flags=re.S)
+    return re.sub(r'<nav [^>]*class="jir-follow".*?(?=<div class="jir-follow-links">)',
+                  f'<nav class="jir-follow" aria-label="{T("フォロー","Follow")}"><p class="jir-follow-title">{title}</p>',s,flags=re.S)
 
 for lang in ('en','ja'):
     def T(ja,en):return ja if lang=='ja' else en
@@ -112,18 +120,18 @@ for lang in ('en','ja'):
         elif page.parent==root/lang/'privacy':
             old=T('このサイトは個人情報を集めません。Cookie、アクセス解析、広告、アカウントはありません。ブラウザに残るのは表示言語の設定だけです。',
                   'This site does not collect personal information. There are no cookies, analytics, ads or accounts; the only thing kept in your browser is your language choice.')
-            summary=T('Cloudflareで閲覧状況と購読ボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
-                      'We use Cloudflare to measure site traffic and subscription button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
-            detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページの購読ボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。'
-                     '購読案内のあるページごとに、訪問数、ボタンの表示、クリック、表示後のクリックを集計します。'
+            summary=T('Cloudflareで閲覧状況とフォローボタンのクリック数を集計します。集計にCookieや個人を識別するIDは使いません。',
+                      'We use Cloudflare to measure site traffic and follow button clicks in aggregate. These measurements do not use cookies or visitor IDs.')
+            detail=T('2026年12月29日から2027年1月27日まで（日本時間）、企業比較ページのフォローボタンを押すと、同じサイトに集計用リクエストを送ります。流入元の分類（検索やSNSなど）と有効期限を、このタブ内に最大30分間記憶します。'
+                     'フォロー案内のあるページごとに、訪問数、ボタンの表示、クリック、表示後のクリックを集計します。'
                      '表示中のタブでボタンの半分以上が1秒間続けて画面に入った場合、またはそれより早く画面上のボタンを押した場合に、表示と数えます。スクロール履歴は記録しません。'
                      'このタブのsessionStorageに、ページごとの訪問・表示・クリック・表示後のクリックの有無と有効期限を最大30分間記憶し、各割合の計算では重複を除きます。'
-                     '購読ボタンを押さない場合も、訪問・表示・クリックの集計用にページ、言語、流入元の分類をこのサイトに送ります。Cloudflareで接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。購読登録はSubstackで行い、同社のプライバシーポリシーが適用されます。',
+                     'フォローボタンを押さない場合も、訪問・表示・クリックの集計用にページ、言語、流入元の分類をこのサイトに送ります。Cloudflareで接続元の国・地域別の集計を確認します。集計に個人を識別するIDやCookieは使わず、参照元のURLや検索語も送りません。比較した企業やメールアドレスは送りません。配信時にCloudflareとGitHub PagesはIPアドレスなどの接続情報を処理します。',
                      'From December 29, 2026 through January 27, 2027 (Tokyo time), clicking the invitation on a comparison page sends a request to this site identifying the page language. This tab remembers a source category (such as search or social) and its expiry for up to 30 minutes. '
                      'For each invitation page we count visits, clicks, times the button comes into view and clicks following a view. '
                      'We count a view when at least half the button is on screen for one continuous second in a visible tab, or when you click the visible button sooner. '
                      'Each visit counts once per rate. This tab stores these flags and their expiry for up to 30 minutes per page in sessionStorage. We do not record scrolling history. '
-                     'For visits, button views and clicks we send the page, language and broad source category to this site, even if you never click. We use aggregate network country estimates from Cloudflare. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site. Substack handles newsletter signups under its own privacy policy.')
+                     'For visits, button views and clicks we send the page, language and broad source category to this site, even if you never click. We use aggregate network country estimates from Cloudflare. The counter uses no cookies or visitor IDs and sends no referring URLs or search terms. The count excludes your company selections and email address. Cloudflare and GitHub Pages process connection details such as IP addresses to deliver the site.')
             if old in s:
                 s=s.replace(old,summary).replace('Nothing else is stored.', 'The temporary source category and visit flags use sessionStorage.').replace('ほかには何も保存しません。','流入元の分類と訪問・表示・クリック・表示後のクリックの有無の一時保存にはsessionStorageを使います。')
                 s=s.replace(summary+'</p></div>',summary+'</p><p>'+detail+'</p></div>',1)
@@ -131,7 +139,7 @@ for lang in ('en','ja'):
                 assert detail in s
         elif page.parent==root/lang/'compare':
             code=lang+'-comparison'
-            (assets/'invite-30d'/(code+'.txt')).write_text('Newsletter invitation. No form data.\n')
+            (assets/'invite-30d'/(code+'.txt')).write_text('Follow invitation. No form data.\n')
             for kind in ('visit', 'clicked', 'overnight', 'seen', 'seen-click', 'late-seen', 'late-seen-click'):
                 folder=assets/'invite-rate-30d'/kind
                 folder.mkdir(exist_ok=True,parents=True)
@@ -145,19 +153,14 @@ for lang in ('en','ja'):
                 folder.mkdir(exist_ok=True)
                 shutil.copyfile(assets/'invite-30d'/(code+'.txt'),folder/(code+'.txt'))
             s=s.replace('</head>',f'<script defer src="{counter}" data-panel="{code}"></script></head>')
-            s=simplify_footer(s)
-            # Move the footer's invitation into the reading flow. Preserve the social links.
-            s,n=re.subn(r'<nav [^>]*class="jir-follow"[^>]*>.*?(<div class="jir-follow-links">.*?</div>)</nav>',r'\1',s,flags=re.S)
-            assert n==1,page
             s=s.replace('</head>',f'<link rel="stylesheet" href="{comparison_css}"/></head>')
             heading=T("英文開示の差は<wbr>どこに表れるか","What sets two companies apart?")
-            desc=T("決算資料や株主総会の招集通知を読み比べ、海外の株主に届く情報の違いを解説します。","See how Japanese companies explain earnings, strategy and shareholder votes in English. Get the next analysis by email.")
-            label=T("無料で購読する","Subscribe for free")
-            link=button("comparison").replace(T("新しい調査をメールで受け取る","Get new research by email"),label+'<svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 8h15M10 2l6 6-6 6"/></svg>')
+            desc=T("決算資料や株主総会の招集通知を読み比べ、海外の株主に届く情報の違いを解説します。","See how Japanese companies explain earnings, strategy and shareholder votes in English. Follow us on note or X for new research.")
+            link=button("comparison")
             invite=f"""<aside class="reader-invite" aria-labelledby="invitation-title">
-              <div><span class="invite-label"><svg aria-hidden="true" width="21" height="16" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1" y="1" width="20" height="15" rx="2"/><path d="m2 3 9 7 9-7"/></svg>{T('Japan IR Index　調査レポート','Japan IR Index Research')}</span>
+              <div><span class="invite-label">{T('Japan IR Index　調査レポート','Japan IR Index Research')}</span>
               <h2 id="invitation-title">{heading}</h2><p>{desc}</p></div>
-              <div class="invite-action">{link}<small>{T('Substackで配信','Delivered via Substack')}</small></div>
+              <div class="invite-action">{link}</div>
             </aside>"""
             assert s.count('</main>')==1
             s=s.replace('</main>',invite+'</main>')
@@ -170,15 +173,17 @@ for lang in ('en','ja'):
             path=card(root,lang,slug,title,False,finding(s))
             image='https://japanirindex.com'+path
             s=article_schema(meta(s,image,title),image)
-            msg=T('次の開示で何が変わったか。Joe Changが企業の公表資料を読み、調査結果をお届けします。','I follow company filings to see what changed after the announcement. Get my next analysis by email. — Joe Chang')
+            msg=T('企業の開示を追うJapan IR Indexの最新記事は、noteとXでお知らせします。','I follow company filings to see what changed after the announcement. Follow me on note or X for the next analysis. — Joe Chang')
             def invitation(m):
                 if invitation.used:return ''
                 invitation.used=True
                 links=re.search('<p class="jir-mailing-secondary">.*?</p>',m[0],re.S)
-                return '<aside class="jir-mailing journal-end"><p>'+msg+'</p>'+button('article')+'<small>'+T('無料・Substack経由','Free via Substack')+'</small>'+(links[0] if links else '')+'</aside>'
+                return '<aside class="jir-mailing journal-end"><p>'+msg+'</p>'+button('article')+(links[0] if links else '')+'</aside>'
             invitation.used=False
             s=re.sub('<aside [^>]*class="jir-mailing".*?</aside>',invitation,s,flags=re.S)
             if not invitation.used:s=s.replace('</main>',invitation([''])+'</main>',1)
         s=s.replace('utm_content=article"',f'utm_content=article-{page.parent.name}"')
-        page.write_text(simplify_footer(s))
+        s=simplify_footer(s).replace('<nav class="jir-follow"', '<nav id="social-follow" class="jir-follow"')
+        assert 'japanirindex.substack.com' not in s and s.count('id="social-follow"')==1, page
+        page.write_text(s)
     print(lang,count,'navigation links,',articles,'article cards')

@@ -91,7 +91,7 @@
   window.addEventListener('pageshow', e => { if (e.persisted) read(Date.now()); });
   const code = document.currentScript?.dataset.panel;
   if (!code || !/^(en|ja)-[a-z0-9-]+$/.test(code)) return;
-  const target = document.querySelector('main .reader-invite .invite-action a');
+  const target = document.querySelector('main .reader-invite .invite-action .follow-pair');
   if (!target) return;
   // Count one visible visit and its first invitation activation per page per tab.
   // The key is identical for everyone. No identifiers are stored.
@@ -225,7 +225,7 @@
   const markVisitClicked = enableRate();
   let last = 0;
   function count(event) {
-    if (!event.isTrusted || event.defaultPrevented) return;
+    if (!event.target.closest("a") || !event.isTrusted || event.defaultPrevented) return;
     if (event.button !== (event.type === 'auxclick' ? 1 : 0)) return;
     const now = Date.now();
     if (now < start || now >= end || now - last < 1500) return;
