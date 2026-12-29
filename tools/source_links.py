@@ -27,7 +27,15 @@ def repair(text, lang):
             # The adjacent JPX delisting archive is already linked.
             return 'LIMO「' + title + '」（公開終了。上場廃止銘柄は前掲の東証一覧を参照）'
         ja = lang == 'ja'
-        if mode == 'ir':
+        if mode == 'filing':
+            # Keep the reference even if the original viewer no longer opens.
+            number = escape(key.split('?')[-1])
+            label = 'EDINETで検索' if ja else 'Search EDINET'
+            return title + '<br><small>' + number + ' · ' + opening + label + '</a></small>'
+        if mode == 'meeting':
+            title += '（第118回、78ページ）' if ja else ' (118th meeting, p. 78)'
+            label = '株主総会の公式ページ ↗' if ja else 'Official meeting page ↗'
+        elif mode == 'ir':
             label = '企業のIR情報 ↗' if ja else 'Company IR page ↗'
         elif mode == 'archive':
             label = '公式の資料一覧 ↗' if ja else 'Official archive ↗'

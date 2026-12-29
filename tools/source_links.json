@@ -3,9 +3,77 @@
     "direct",
     "https://about.mercari.com/files/corporate-governance-report-20261001-en.pdf"
   ],
+  "https://contents.xj-storage.jp/public-list/GetList2.aspx?company=AS04298&len=2000&output=json": [
+    "archive",
+    "https://www.dts.co.jp/en/news/irnews/"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS02420/65e43865/4c6c/4ab0/8920/8523ccebd3ee/140120261029558711.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS02420/250b6002/512e/49b6/8bcf/446aadade47e/140120261204591706.pdf"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS70197/85e25b27/cc25/48c4/83a8/c70109c41ce7/20251225182950335s.pdf": [
+    "archive",
+    "https://www.optexgroup.co.jp/en/shareholder/library/index.html#esgreport"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS96841/35c57ee5/c4bc/4a57/b526/74264b04c417/140120261115580543.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS96841/83c151b7/15cd/4c41/9caa/68dff6f11bb8/20261209162016760s.pdf"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS96841/71d3d873/9178/4888/a75d/32491aec809e/140120261112577329.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS96841/f76340f4/668f/48e0/a4ee/58abdf6188df/20261209161323457s.pdf"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS96841/c0429c4c/4caa/44c3/9024/f01992b8264a/140120261118582908.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS96841/de1d7da8/8b20/403c/83f4/3db57ffa0553/20261209170149394s.pdf"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS96841/d5618c46/8e43/4466/a888/2fe6d47b9841/140120261112576477.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS96841/668f52a1/0119/4989/b984/1ea6e0df79d3/20261209160817996s.pdf"
+  ],
+  "https://contents.xj-storage.jp/xcontents/AS96841/f136feb5/686d/4713/9444/5bfdd263164b/140120261014550125.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS96841/784c497f/0f05/4c8a/ab23/4dbc85cfc70d/20261209153708177s.pdf"
+  ],
   "https://corp.moneyforward.com/assets/aboutus/governance/pdf/corporate-governance-report_en.pdf": [
     "direct",
     "https://corp.moneyforward.com/assets/pdf/aboutus/governance/corporate-governance-report_en.pdf"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N1W9": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N2M3": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N310": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N3L3": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N3LJ": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N3XY": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N4LQ": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N4P9": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
+  ],
+  "https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?S100N4YC": [
+    "filing",
+    "https://disclosure2.edinet-fsa.go.jp/"
   ],
   "https://genky.co.jp/files/irinfo/temp/003991.pdf": [
     "archive",
@@ -39,9 +107,17 @@
     "direct",
     "https://global.sharp/corporate/ir/governance/policy/"
   ],
+  "https://holdings.panasonic/global/corporate/investors/pdf/118th.pdf#page=78": [
+    "meeting",
+    "https://holdings.panasonic/global/corporate/investors/shareholders-meeting.html"
+  ],
   "https://inquiry.dmgmori.co.jp/corporateap/inquiry/English/inquiry_ir_EN.aspx": [
     "ir",
     "https://www.dmgmori.co.jp/corporate/en/ir/"
+  ],
+  "https://ir.aucnet.co.jp/en/ir/": [
+    "direct",
+    "https://ir.aucnet.co.jp/en/ir.html"
   ],
   "https://ir.po-holdings.co.jp/en/Stock/Meeting/main/00/teaserItems1/00/link/20th_Ketsugitsuchi_EN.pdf": [
     "archive",
@@ -122,6 +198,10 @@
   "https://www.denka.co.jp/eng/pdf/ir/presentation/20260807_denka_ir_materials_en.pdf": [
     "direct",
     "https://www.denka.co.jp/eng/pdf/ir/library/20260807_denka_ir_materials_en.pdf"
+  ],
+  "https://www.eizoglobal.com/ir/finance/": [
+    "archive",
+    "https://www.eizoglobal.com/ir/report/finance_en/"
   ],
   "https://www.hanwa.co.jp/en/": [
     "direct",
@@ -299,6 +379,10 @@
     "archive",
     "https://www.nishimatsu.co.jp/eng/ir/library/"
   ],
+  "https://www.osaka-soda.co.jp/en/release/": [
+    "direct",
+    "https://www.osaka-soda.co.jp/en/release.html"
+  ],
   "https://www.penta-ocean.co.jp/english/company/management/governance/pdf/corporate_governance.pdf": [
     "archive",
     "https://www.penta-ocean.co.jp/english/company/management/governance/"
@@ -374,6 +458,42 @@
   "https://www.techmatrix.co.jp/en/disclaimer.html": [
     "direct",
     "https://www.techmatrix.co.jp/en/ir/disclaimer.html"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/ir_data/guide/41st.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/a8c2a117/f210/46b4/9f09/92c519c720fd/140120260521543877.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/ir_data/guide/IG2025e_all.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/58290a5a/635a/45c9/8718/8e4c95d81387/20260528095606466s.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/ir_data/guide/IG2026e_all.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/d1631e11/e15f/4987/90ea/17c3aa6e7c58/20261116171355671s.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/FY2026Q3_e.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/3f274930/25de/40f0/b0cd/fbfed31867b8/140120260202544874.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/FY2026Q4_e.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/db7f7e51/5b3b/4efb/bd52/730563bca36b/140120260427511749.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/FY2027Q1_appendix_e.pdf": [
+    "direct",
+    "https://teldevice.g.kuroco-img.app/files/user/ir/materials/presentation/2027-03-q1-reference-materials-en.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/FY2027Q1_e.pdf": [
+    "direct",
+    "https://contents.xj-storage.jp/xcontents/AS04543/5eae1c89/1518/4c0d/a1dc/be1c9cd169a6/140120260729502015.pdf"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/ir_e_240430_1.pdf": [
+    "archive",
+    "https://www-en.teldevice.co.jp/ir/news/"
+  ],
+  "https://www.teldevice.co.jp/eng/img/ir/pdf/ir_e_250929.pdf": [
+    "archive",
+    "https://www-en.teldevice.co.jp/ir/news/"
   ],
   "https://www.teldevice.co.jp/ir/ir_data/tanshin/ir_tansin250929.pdf": [
     "archive",
